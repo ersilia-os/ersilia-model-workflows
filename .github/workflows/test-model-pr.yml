@@ -41,7 +41,6 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           path: ${{ github.event.repository.name }}
-          lfs: true
 
       - uses: conda-incubator/setup-miniconda@v3
         with:
@@ -53,7 +52,6 @@ jobs:
       - name: Install dependencies
         run: |
           (while true; do free -m; sleep 30; done) &
-          conda run -n test git-lfs install
           conda run -n test conda install gh -c conda-forge
           conda run -n test python -m pip install 'ersilia[test] @ git+https://github.com/ersilia-os/ersilia.git'
           conda run -n test python -m pip install eosvc
