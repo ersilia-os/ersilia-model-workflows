@@ -31,7 +31,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          lfs: 'true'
       - name: Pull with rebase
         run: |
           git pull --rebase origin main
@@ -45,8 +44,7 @@ jobs:
       
       - name: Install dependencies
         run: |
-          conda run -n base conda install git-lfs gh -c conda-forge
-          conda run -n base git-lfs install
+          conda run -n base conda install gh -c conda-forge
           conda run -n base python -m pip install git+https://github.com/ersilia-os/ersilia.git
 
       - name: Download model sizes

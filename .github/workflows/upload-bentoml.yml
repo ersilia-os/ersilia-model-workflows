@@ -68,8 +68,6 @@ jobs:
       - name: Install dependencies in Conda environment
         id: installDependenciesInConda
         run: |
-          conda install git-lfs -c conda-forge
-          git-lfs install
           conda install gh -c conda-forge
           python -m pip install git+https://github.com/ersilia-os/ersilia.git
 
@@ -143,8 +141,6 @@ jobs:
       - name: Install dependencies in Conda environment
         id: installDependenciesInConda
         run: |
-          conda install git-lfs -c conda-forge
-          git-lfs install
           conda install gh -c conda-forge
           python -m pip install git+https://github.com/ersilia-os/ersilia.git
 

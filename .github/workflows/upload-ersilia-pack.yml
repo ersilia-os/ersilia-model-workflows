@@ -25,9 +25,6 @@ jobs:
         with:
           repository: ersilia-os/${{ inputs.repo_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          lfs: true
-
-      - run: git lfs pull
 
       - name: Set up Docker Buildx
         id: buildx
@@ -106,9 +103,6 @@ jobs:
         with:
           repository: ersilia-os/${{ inputs.repo_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          lfs: true
-
-      - run: git lfs pull
 
       - name: Set up Docker Buildx
         id: buildx
