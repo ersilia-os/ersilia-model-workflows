@@ -17,6 +17,11 @@ on:
       runner:
         required: true
         type: string
+      training_data_script_url:
+        description: "Where to download check_training_data_sha256.py; change it only to test a branch of this repository"
+        required: false
+        type: string
+        default: https://raw.githubusercontent.com/ersilia-os/ersilia-model-workflows/main/.github/scripts/check_training_data_sha256.py
 
 jobs:
   model-test:
@@ -108,3 +113,32 @@ jobs:
           retention-days: 14
           path: |
             ${{ inputs.repo_name }}-test.json
+
+  # Compares the sha256 of each training data file in training_data.json with the
+  # one eosvc wrote on the object in S3, with unsigned HEAD requests: no download,
+  # no secrets, so it also works for PRs from forks. It runs beside model-test and
+  # neither waits for it nor blocks it. There is no permissions block on purpose:
+  # a called job that asks for more than the caller grants stops the whole
+  # workflow from starting, model-test included.
+  training-data-sha256:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Same commit as model-test. The sparse checkout keeps the record and the
+      # files at the root, such as access.json, and fetches no checkpoints.
+      - name: Check out the training data record of the PR head commit
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: model/framework/fit/training_data
+          persist-credentials: false
+
+      - name: Compare training data sha256 with eosvc
+        env:
+          SCRIPT_URL: ${{ inputs.training_data_script_url }}
+          # eosvc uses this name as the S3 prefix of the model
+          EVC_REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          wget -q -O "$RUNNER_TEMP/check_training_data_sha256.py" "$SCRIPT_URL"
+          python3 "$RUNNER_TEMP/check_training_data_sha256.py"
