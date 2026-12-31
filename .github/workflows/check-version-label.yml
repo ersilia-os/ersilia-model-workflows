@@ -162,6 +162,10 @@ jobs:
     needs: [detect, run-examples]
     if: always() && needs.detect.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     steps:
       - name: Download results
         uses: actions/download-artifact@v4
@@ -170,9 +174,24 @@ jobs:
           path: results
           merge-multiple: true
 
+      # The labels in the event payload are the ones the pull request had when
+      # the run started, so a label added after that is invisible here and
+      # re-running the job reuses the same payload. Ask for the labels it has
+      # now instead.
+      - name: Read the current labels
+        id: labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          LABELS=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER" \
+            --jq '[.labels[].name]')
+          echo "Labels on the pull request now: $LABELS"
+          echo "labels=$LABELS" >> "$GITHUB_OUTPUT"
+
       - name: Check the label
         env:
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          LABELS: ${{ steps.labels.outputs.labels }}
         run: |
           pip install --quiet pyyaml
           wget -q -O "$RUNNER_TEMP/detect_version_bump.py" "$SCRIPT_URL"
