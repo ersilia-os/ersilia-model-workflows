@@ -51,7 +51,15 @@ EXAMPLE_OUTPUT = "model/framework/examples/run_output.csv"
 
 # Files that never reach the model image or its outputs.
 NO_EFFECT_PREFIXES = (".github/",)
-NO_EFFECT_FILES = {".gitignore", ".gitattributes", "CLAUDE.md", "AGENTS.md"}
+NO_EFFECT_FILES = {
+    ".gitignore",
+    ".gitattributes",
+    "CLAUDE.md",
+    "AGENTS.md",
+    # The training data record: model/framework/fit/ is in eos-template's
+    # .dockerignore, so the record never reaches the image.
+    "model/framework/fit/training_data/training_data.json",
+}
 # Files whose change is metadata only.
 PATCH_FILES = {"metadata.yml", "metadata.json", "README.md", "LICENSE", "access.json"}
 
