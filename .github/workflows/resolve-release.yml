@@ -67,6 +67,18 @@ jobs:
             gh api "repos/${REPO}/commits/${SHA}/pulls" > pulls.json
             # Prefer the PR whose merge commit is exactly this push
             PR="$(jq -r --arg sha "$SHA" '[.[] | select(.merged_at != null)] | (map(select(.merge_commit_sha == $sha)) + .) | first | .number // empty' pulls.json)"
+            if [[ -z "$PR" ]]; then
+              # Straight after a merge GitHub has not always linked the merge
+              # commit to its pull request, and that link is the only thing
+              # the call above reads, so the release would be skipped for a
+              # properly labelled pull request. The pull request itself knows
+              # its merge commit, so ask for the recently closed ones instead.
+              gh api "repos/${REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=50" > pulls.json
+              PR="$(jq -r --arg sha "$SHA" '[.[] | select(.merged_at != null and .merge_commit_sha == $sha)] | first | .number // empty' pulls.json)"
+              if [[ -n "$PR" ]]; then
+                echo "Matched pull request #${PR} by its merge commit; the commit was not linked to it yet."
+              fi
+            fi
             if [[ -n "$PR" ]]; then
               LABEL="$(jq -r --argjson n "$PR" '.[] | select(.number == $n) | [.labels[].name | select(test("^(semver:(patch|minor|major)|no-release)$"))] | join(",")' pulls.json)"
             fi
